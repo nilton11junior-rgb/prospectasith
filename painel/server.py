@@ -31,6 +31,7 @@ import rotas_lixeira
 import rotas_scraper
 import exclusao_buscas
 import rotas_auth
+import rotas_filtros
 from seguranca_http import (CABECALHOS_SEGURANCA, LIMITE_CORPO, host_permitido, host_publico, origem_permitida)
 
 
@@ -179,7 +180,8 @@ class H(BaseHTTPRequestHandler):
     # ── atendimento: WhatsApp, conversas, agente, agenda ──
     def _atendimento(self, metodo, path):
         return (rotas_auditoria.atender(self, metodo, path) or rotas_scraper.atender(self, metodo, path)
-                or rotas_lixeira.atender(self, metodo, path) or rotas_atendimento.atender(self, metodo, path))
+                or rotas_lixeira.atender(self, metodo, path) or rotas_atendimento.atender(self, metodo, path)
+                or rotas_filtros.atender(self, metodo, path))
 
     def do_GET(self):
         if self._guarda("GET"):
