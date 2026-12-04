@@ -63,7 +63,7 @@ painel ──HTTP──▶ sites das empresas (enriquecimento) e nominatim.opens
 - As rotas `/api/scraper/*` herdam as mesmas barreiras de Host, sessão, Origin/CSRF e JSON. O destino do motor é loopback, sem redirects ou proxy do ambiente, com timeout de 15 s e resposta até 20 MiB. O UUID é validado; o navegador nunca escolhe URL/caminho.
 - O CSP permite imagens de `tile.openstreetmap.org` para o mapa. Cada imagem do mapa envia apenas a origem do painel no cabeçalho `Referer`. O painel mantém a política padrão `no-referrer` nas demais requisições.
 - `--sem-automacoes` no servidor não inicia `disparador`/`respondedor`. Atendimento manual e configuração continuam disponíveis; o modo é mostrado na interface e não regrava preferências.
-- O painel não desenha mais a lista nem o fio de conversas do WhatsApp. O hash `#/whatsapp` volta ao funil. `POST /api/wa/enviar` e `conversas.json` continuam. O registro manual (histórico `whatsapp` e `nota`, mais `obs` / `observacao`) aparece na ficha do lead e no cartão do quadro.
+- O painel não desenha mais a lista nem o fio de conversas do WhatsApp. O hash `#/whatsapp` volta ao funil. `POST /api/wa/enviar` e `conversas.json` continuam. O registro manual (histórico `whatsapp` e `nota`, mais `obs` / `observacao`) aparece na ficha do lead e no cartão do quadro. Em **Ajustes → Configurações**, **Conectar WhatsApp** só chama `POST /api/wa/conectar` no clique. Abrir a tela não consulta o status nem inicia sessão.
 
 ## Dados (`painel/dados/`)
 

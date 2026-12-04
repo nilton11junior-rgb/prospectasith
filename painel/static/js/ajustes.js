@@ -53,6 +53,7 @@ VIEWS.config = async () => {
   if(rota().v!=="config") return;
   $("#page").innerHTML = `<div class="ph fade"><div><h1>Configurações</h1><p>Motor de busca, seus dados e backup.</p></div></div>
   <div class="grid g2 fade">
+    <div class="card" id="waAjustes"><div class="card-h"><h3>${ic("wa")}WhatsApp (WAHA)</h3></div><div class="card-b" id="waEstado"></div></div>
     <div class="card"><div class="card-h"><h3>SITH.IA Scraper</h3></div><div class="card-b">
       <div class="row"><span class="dot ${scraperOn?'ok':'off'}"></span><b>${scraperOn?'Conectado à central':'Scraper desligado'}</b></div>
       <p class="muted sm">Mapa, filtros e importação para a sua base de leads. O motor adicional usa a porta 8081.</p>
@@ -88,7 +89,60 @@ VIEWS.config = async () => {
   </div>`;
   $("#cExp").onclick = () => exportaCsv(S.leads, "base-completa");
   $("#cSair").onclick = sair;
+  paraConsultaWa();
+  pintaWa(null);
 };
+
+// Pareamento do WAHA. Abrir Ajustes não consulta nem inicia sessão: só o clique em Conectar.
+let waAjustesTimer = null;
+function paraConsultaWa(){ clearInterval(waAjustesTimer); waAjustesTimer = null; }
+function htmlWaInicial(){
+  return `<p class="muted sm" style="margin-top:0">O envio do dia a dia sai pelo WhatsApp Web. Este botão só pareia o WAHA quando você clicar. Abrir esta tela não conecta e não inicia sessão. Nenhum fio de conversa aparece aqui.</p>
+    <div class="row"><button class="btn pri sm" type="button" id="waCon">${ic("wa")}Conectar WhatsApp</button></div>`;
+}
+function htmlWa(wa){
+  if(wa.conexao==="conectado") return `<div class="row"><span class="dot ok"></span><b>Conectado</b><span class="muted sm">${wa.numero?fTel(wa.numero):""}${wa.nome?" · "+esc(wa.nome):""}</span></div>
+    <div class="row" style="margin-top:10px"><button class="btn sm" type="button" id="waSair">${ic("out")}Desconectar</button></div>`;
+  const qr = /^data:image\/(?:png|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(wa.qr||"") ? wa.qr : "";
+  if(wa.conexao==="qr" && qr) return `<div class="qr"><img src="${qr}" alt="QR Code do WhatsApp"><div class="sm muted" style="text-align:center">No celular: WhatsApp → <b>Dispositivos conectados</b> → <b>Conectar dispositivo</b> e aponte para o código.</div></div>
+    <div class="row" style="margin-top:10px"><button class="btn sm" type="button" id="waSair">${ic("out")}Cancelar</button></div>`;
+  if(wa.servico){
+    const nome = {iniciando:"Iniciando…",parado:"Desconectado",erro:"QR Code venceu",sem_sessao:"Não conectado"}[wa.conexao] || wa.conexao;
+    return `<div class="row"><span class="dot"></span><b>${esc(nome)}</b></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri sm" type="button" id="waCon">${ic("wa")}Conectar WhatsApp</button></div>`;
+  }
+  return `<div class="note err">${ic("flag")}<span>Serviço de WhatsApp desligado. Nada é pareado até você clicar em Conectar.${wa.erro?`<br><small>${esc(wa.erro)}</small>`:""}</span></div>
+    <div class="row" style="margin-top:10px"><button class="btn pri sm" type="button" id="waCon">${ic("wa")}Conectar WhatsApp</button></div>`;
+}
+function ligaBotoesWa(){
+  const con = $("#waCon");
+  if(con) con.onclick = pedirConexaoWa;
+  const sair = $("#waSair");
+  if(sair) sair.onclick = async () => {
+    if(!confirma("wasair","Desconectar o WhatsApp deste painel?")) return;
+    paraConsultaWa();
+    try{ await api("/api/wa/sair",{method:"POST"}); toast("Desconectado"); }catch(e){ toast(e.message); }
+    pintaWa(null);
+  };
+}
+function pintaWa(wa){
+  const box = $("#waEstado");
+  if(!box || rota().v!=="config") return;
+  box.innerHTML = wa ? htmlWa(wa) : htmlWaInicial();
+  ligaBotoesWa();
+}
+async function pedirConexaoWa(){
+  const con = $("#waCon");
+  if(con) con.disabled = true;
+  try{
+    pintaWa(await api("/api/wa/conectar",{method:"POST"}));
+    paraConsultaWa();
+    waAjustesTimer = setInterval(async () => {
+      if(rota().v!=="config" || !$("#waEstado")){ paraConsultaWa(); return; }
+      try{ pintaWa(await api("/api/wa/status")); }catch{}
+    }, 3000);
+  }catch(e){ toast(e.message); if(con) con.disabled = false; }
+}
 
 // ═════════════ exportação ═════════════
 function exportaCsv(rows, nome){

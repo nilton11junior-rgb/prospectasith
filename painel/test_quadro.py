@@ -1,6 +1,7 @@
 """Quadro comercial e carga de dados já gravados, sem migração de leads."""
-import json, unittest
+import json, os, unittest
 
+import rotas_atendimento
 from testes_comum import HttpBase, app, lead, reinicia
 
 
@@ -70,3 +71,46 @@ class QuadroHttp(HttpBase):
                               corpo={"numero": "5511999999999", "texto": "oi"})
         self.assertEqual(st, 400)
         self.assertIn("erro", negado)
+
+
+class PareamentoWa(HttpBase):
+    def test_status_nao_inicia_sessao_e_conectar_sim(self):
+        chamadas = []
+        orig_g, orig_s = rotas_atendimento.waha_garante_sessao, rotas_atendimento.wa_status
+
+        def garante():
+            chamadas.append("conectar")
+            raise RuntimeError("parei")
+
+        rotas_atendimento.waha_garante_sessao = garante
+        rotas_atendimento.wa_status = lambda: {"servico": False, "conexao": "desligado", "qr": None}
+        try:
+            st, body = self.req("/api/wa/status", token=app.API_TOKEN)
+            self.assertEqual((st, body["conexao"], chamadas), (200, "desligado", []))
+            self.assertNotIn("msgs", body)
+            st, _ = self.req("/api/wa/conectar", token=app.API_TOKEN, metodo="POST", corpo={})
+            self.assertEqual(chamadas, ["conectar"])
+            self.assertEqual(st, 502)
+        finally:
+            rotas_atendimento.waha_garante_sessao = orig_g
+            rotas_atendimento.wa_status = orig_s
+
+    def test_ajustes_so_conecta_no_clique_e_sem_fio(self):
+        raiz = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        with open(os.path.join(raiz, "painel", "static", "js", "ajustes.js"), encoding="utf-8") as f:
+            js = f.read()
+        with open(os.path.join(raiz, "painel", "static", "js", "whatsapp.js"), encoding="utf-8") as f:
+            wa = f.read()
+        vista = js.split("VIEWS.config", 1)[1].split("function paraConsultaWa", 1)[0]
+        self.assertIn("Conectar WhatsApp", js)
+        self.assertIn('id="waCon"', js)
+        self.assertIn("con.onclick = pedirConexaoWa", js)
+        self.assertNotIn("pedirConexaoWa()", js.replace("async function pedirConexaoWa()", "", 1))
+        self.assertNotIn("/api/wa/conectar", vista)
+        self.assertNotIn("/api/wa/status", vista)
+        self.assertNotIn("/api/conversas", js)
+        self.assertNotIn("cv-list", js)
+        self.assertNotIn("chat-b", js)
+        self.assertIn('location.replace("#/funil")', wa)
+        self.assertNotIn("cv-list", wa)
+        self.assertNotIn("/api/wa/conectar", wa)
