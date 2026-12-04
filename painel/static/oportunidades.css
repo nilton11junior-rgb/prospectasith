@@ -16,3 +16,12 @@
 .op-rascunho{margin:12px 0;padding:8px 0}
 .op-rascunho summary{cursor:pointer;color:var(--accent)}
 @media(max-width:680px){.op-grid{grid-template-columns:1fr}}
+.quad-modos{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.obs-lead{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;white-space:pre-wrap}
+.obs-lead p{margin:0 0 8px}
+.obs-lead p:last-child{margin:0}
+.kc .nota{font-size:12px;margin-top:6px;white-space:pre-wrap}
+.mat-links{display:flex;flex-direction:column;gap:8px}
+.mat-link{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:8px}
+.mat-uso{padding-left:18px;font-size:13px}
+@media(max-width:700px){.mat-link{grid-template-columns:1fr}}

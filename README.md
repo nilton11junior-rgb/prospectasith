@@ -12,7 +12,7 @@ Para instalar em outro computador, siga o [passo a passo para um clone novo](doc
 & '.\Prospecta SITH.IA.cmd'
 ```
 
-Dois cliques em `Prospecta SITH.IA.cmd` ligam o painel em **http://127.0.0.1:8090**, o motor original (8080), o scraper adicional (8081) e preparam o WhatsApp/WAHA (3000) em segundo plano. A senha e os dados do Prospecta são os mesmos. Na primeira instalação, crie sua senha e pareie o WhatsApp em **WhatsApp interno**.
+Dois cliques em `Prospecta SITH.IA.cmd` ligam o painel em **http://127.0.0.1:8090**, o motor original (8080), o scraper adicional (8081) e preparam o WhatsApp/WAHA (3000) em segundo plano. A senha e os dados do Prospecta são os mesmos. Na primeira instalação, crie sua senha. O envio do dia a dia fica no WhatsApp Web; o painel registra o contato na ficha do lead.
 
 Essa abertura pausa as rotinas de envio automático sem alterar as campanhas salvas. Para retomar as rotinas configuradas, por escolha do operador: `& '.\Prospecta SITH.IA.cmd' --automacoes`. O atalho legado `Prospeccao.cmd` mantém o comportamento anterior.
 
@@ -21,7 +21,7 @@ Essa abertura pausa as rotinas de envio automático sem alterar as campanhas sal
 1. Abra **Prospecção → Scraper com mapa** e informe nicho, bairro/cidade, quantidade e raio.
 2. Acompanhe empresas e filtros no mapa. A quantidade é aproximada; buscar e-mails leva mais tempo.
 3. Quando concluir, clique em **Importar para o CRM**. Reimportar atualiza contatos sem duplicar leads, status, notas ou histórico.
-4. Continue em **Leads**, **Funil de vendas**, **WhatsApp interno** e **Agenda**. A **Busca avançada** e a lixeira anteriores continuam disponíveis.
+4. Continue em **Leads**, **Funil de vendas** (leads, oportunidades, retornos e material de vídeo) e **Agenda**. A **Busca avançada** e a lixeira anteriores continuam disponíveis.
 
 Empresas sem coordenadas também são importadas. Uma busca na lixeira precisa ser restaurada antes de reimportar.
 

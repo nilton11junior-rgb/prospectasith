@@ -66,7 +66,7 @@ document.addEventListener("click", e => {
 VIEWS.leads = () => {
   crumbs([["Prospecção","#/buscas"],["Leads"]]);
   $("#page").innerHTML = `<div class="ph fade"><div><h1>Leads</h1><p>Todas as empresas encontradas, sem repetição. Clique em uma para abrir a ficha.</p></div>
-    <div class="acts"><button class="btn" id="bFiltroLote">Filtrar lote</button><button class="btn" id="bGerarPrevias">Gerar prévias</button><button class="btn" id="bCopia">${ic("copy")}Copiar WhatsApps</button><button class="btn" id="bExp">${ic("down")}Exportar para Excel</button></div></div>
+    <div class="acts"><a class="btn" href="#/funil">${ic("kanban")}Abrir quadro</a><button class="btn" id="bFiltroLote">Filtrar lote</button><button class="btn" id="bGerarPrevias">Gerar prévias</button><button class="btn" id="bCopia">${ic("copy")}Copiar WhatsApps</button><button class="btn" id="bExp">${ic("down")}Exportar para Excel</button></div></div>
     <div class="card fade" id="tbl"></div>`;
   tabelaLeads($("#tbl"), () => S.leads, "todos", true);
 };
@@ -178,7 +178,7 @@ function desenhaLead(){
           <a class="btn wa" id="drWa" href="#" target="_blank" rel="noopener">${ic("wa")}${l.whatsapp?"Chamar no WhatsApp":"Tentar WhatsApp"}</a></div>
         <div class="hint" style="margin:0 0 14px">${l.whatsapp?`${fTel(l.whatsapp)} · ${origemWa}`:"Telefone fixo: muitas empresas usam WhatsApp Business no fixo."}</div>
         <div class="row" style="gap:8px;margin-bottom:14px">
-          ${(S.conversas||[]).find(c=>c.lead_id===l.id)?`<a class="btn sm" href="#/whatsapp/${(S.conversas||[]).find(c=>c.lead_id===l.id).numero}">${ic("msg")}Abrir conversa</a>`:""}
+          <a class="btn sm" href="#/funil">${ic("kanban")}Ver no quadro</a>
           <a class="btn sm" href="#/agente/${encodeURIComponent(l.id)}">${ic("spark")}Atender com IA</a>
           <a class="btn sm" href="#/agenda">${ic("cal")}Agendar</a></div>
         ${l.optout?`<div class="note err" style="margin-bottom:14px">${ic("flag")}<span>Pediu para não receber mensagens.</span></div>`:""}
@@ -210,10 +210,15 @@ function desenhaLead(){
       <textarea class="in" id="lObs" rows="2" maxlength="300" style="margin-top:6px" placeholder="Observação verificável (ex.: o último post do Instagram é de agosto)">${esc(l.observacao||"")}</textarea>
       ${l.tem_chatbot?`<p style="margin:6px 0 0;color:var(--muted)">Chatbot detectado nesta conversa: peça o atendente ou o responsável, sem oferta.</p>`:""}
       <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn sm" id="bAbord">Salvar abordagem</button></div>
+      <div class="sec-t">Observações</div>
+      ${blocoObs(l)}
+      <label class="lbl" for="lObsLivre">Acompanhamento</label>
+      <textarea class="in" id="lObsLivre" rows="3" maxlength="2000" placeholder="Ex.: recusou: já tem equipe de vídeo">${esc(l.obs||"")}</textarea>
+      <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn sm" id="bObs">Salvar observações</button></div>
       <div class="sec-t">Anotações e histórico</div>
       <textarea class="in" id="nota" rows="2" placeholder="Ex.: falei com a recepcionista, retornar na segunda…"></textarea>
       <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn sm pri" id="bNota">${ic("note")}Adicionar anotação</button></div>
-      <div class="tl" style="margin-top:14px">${[...(l.historico||[])].reverse().map(e=>`<div class="tl-i"><div class="tl-d">${ic(icEv[e.tipo]||"note")}</div><div><div class="tl-t">${esc(e.tipo==="whatsapp"?"Chamado no WhatsApp":e.tipo==="ligacao"?"Ligação":e.tipo==="email"?"E-mail enviado":e.txt)}</div><div class="tl-m">${fData(e.t)}</div></div></div>`).join("")}</div>
+      <div class="tl" style="margin-top:14px">${[...(l.historico||[])].reverse().map(e=>`<div class="tl-i"><div class="tl-d">${ic(icEv[e.tipo]||"note")}</div><div><div class="tl-t">${esc(textoHist(e))}</div><div class="tl-m">${esc(NOME_TIPO[e.tipo]||e.tipo||"")} · ${fData(e.t)}</div></div></div>`).join("") || `<p class="muted sm">Nenhum registro ainda.</p>`}</div>
     </div>`;
   $("#drX").onclick = fechaLead;
   Oportunidades.mostrarFicha(l.id, $("#drOportunidade"));
@@ -231,6 +236,9 @@ function desenhaLead(){
   $("#bAbord").onclick = async () => {
     leadAberto = await api(`/api/leads/${encodeURIComponent(l.id)}`,{method:"PATCH",body:{pessoa:$("#lPessoa").value,observacao:$("#lObs").value}});
     upsertLead(leadAberto); desenhaLead(); toast("Abordagem salva"); };
+  $("#bObs").onclick = async () => {
+    leadAberto = await api(`/api/leads/${encodeURIComponent(l.id)}`,{method:"PATCH",body:{obs:$("#lObsLivre").value}});
+    upsertLead(leadAberto); desenhaLead(); toast("Observações salvas"); };
   $("#bNota").onclick = async () => { const t=$("#nota").value.trim(); if(!t) return;
     leadAberto = await api(`/api/leads/${encodeURIComponent(l.id)}/evento`,{method:"POST",body:{tipo:"nota",txt:t}}); upsertLead(leadAberto); desenhaLead(); toast("Anotação salva"); };
 }
@@ -239,49 +247,20 @@ async function registraEv(tipo){
   try{ const novo = await api(`/api/leads/${encodeURIComponent(l.id)}/evento`,{method:"POST",body:{tipo}}); upsertLead(novo);
     if(leadAberto && leadAberto.id===novo.id){ leadAberto = novo; setTimeout(desenhaLead, 300); } }catch{}
 }
+const NOME_TIPO = {whatsapp:"WhatsApp", nota:"Nota", status:"Status", ligacao:"Ligação", email:"E-mail", resposta:"Resposta", criado:"Criado", agenda:"Agenda", ia:"IA"};
+function textoHist(e){
+  const txt = String(e.txt||"").trim();
+  if(e.tipo==="status") return (txt||"Status").replace(/^Status:\s*/, "→ ");
+  if(e.tipo==="criado") return txt || "Lead criado";
+  return txt || NOME_TIPO[e.tipo] || e.tipo || "";
+}
+function blocoObs(l){
+  const blocos = [];
+  if(String(l.observacao||"").trim()) blocos.push(`<p><span class="pill nodot">Abordagem</span> ${esc(l.observacao)}</p>`);
+  if(String(l.obs||"").trim()) blocos.push(`<p><span class="pill nodot">Acompanhamento</span> ${esc(l.obs)}</p>`);
+  return blocos.length ? `<div class="obs-lead">${blocos.join("")}</div>` : `<p class="muted sm" style="margin-top:0">Nenhuma observação neste lead.</p>`;
+}
 function saudacaoAgora(){ const h = Number(new Intl.DateTimeFormat("pt-BR",{hour:"2-digit",hour12:false,timeZone:"America/Sao_Paulo"}).format(new Date())); return h<12?"Bom dia":h<18?"Boa tarde":"Boa noite"; }
 function preencheTpl(t, l){ return String(t||"").replace(/\{pessoa\}/g, l.pessoa||("pessoal da "+(l.nome||""))).replace(/\{saudacao\}/g, saudacaoAgora()).replace(/\{nome\}/g, l.nome||"").replace(/\{cidade\}/g, l.cidade||"")
   .replace(/\{bairro\}/g, l.bairro||"").replace(/\{categoria\}/g, (l.categoria||"").toLowerCase()); }
-
-// ═════════════ FUNIL (quadro) ═════════════
-const FK = ls.get("fk", {busca:"", wa:false, texto:""});
-VIEWS.funil = () => {
-  crumbs([["Prospecção","#/buscas"],["Funil de vendas"]]);
-  $("#page").innerHTML = `<div class="ph fade"><div><h1>Funil de vendas</h1><p>Arraste os cartões entre as colunas para mudar a etapa. Clique para abrir a ficha.</p></div></div>
-    <div class="row fade" style="flex-wrap:wrap;margin-bottom:14px">
-      <input class="in" type="search" id="kq" placeholder="Filtrar…" style="max-width:240px" value="${esc(FK.texto)}">
-      <select class="in" id="kb"><option value="">Todas as buscas</option>${S.buscas.filter(b=>b.estado==="concluida").map(b=>`<option value="${b.id}" ${FK.busca===b.id?"selected":""}>${esc(b.parametros.nichos.join(", "))} · ${esc(b.parametros.cidade)}</option>`).join("")}</select>
-      <span class="chip ${FK.wa?"on":""}" id="kwa">${ic("wa")}Só com WhatsApp</span>
-    </div><div class="kb fade" id="kbd"></div>`;
-  const draw = () => {
-    if(!$("#kbd")) return;
-    const q = semAc(FK.texto);
-    const rows = S.leads.filter(l => (!FK.busca || (l.buscas||[]).includes(FK.busca)) && (!FK.wa||l.whatsapp) && (!q || semAc(l.nome+" "+l.bairro+" "+l.categoria).includes(q)));
-    $("#kbd").innerHTML = STATUS.map(([st,n]) => {
-      // "Novo": os mais promissores primeiro (nota ponderada pelo nº de avaliações); demais: mais recentes primeiro
-      const col = rows.filter(l=>l.status===st).sort((a,b)=> st==="novo" ? (b.nota*Math.log10(b.avaliacoes+1))-(a.nota*Math.log10(a.avaliacoes+1)) : (b.atualizado_em||0)-(a.atualizado_em||0));
-      const lim = st==="novo"||st==="descartado" ? 40 : 200;
-      return `<div class="kcol" data-st="${st}"><div class="kcol-h"><span class="dot" style="background:${COR_ST[st]};box-shadow:none"></span>${n}<span class="c num">${fN(col.length)}</span></div>
-        <div class="kcol-b">${col.slice(0,lim).map(l=>`<div class="kc" draggable="true" data-id="${esc(l.id)}"><div class="n">${esc(l.nome)}</div><div class="m">${esc(l.categoria)}${l.bairro?" · "+esc(l.bairro):""}</div>
-          <div class="f"><div class="ok-ico"><span class="wa ${l.whatsapp?"on":""}">${ic("wa")}</span><span class="em ${l.email?"on":""}">${ic("mail")}</span><span class="ws ${l.site?"on":""}">${ic("globe")}</span></div>${l.nota?`<span class="xs" style="margin-left:auto"><span class="stars">★</span> ${fNota(l.nota)}</span>`:""}</div>${botaoExcluirLead(l.id)}</div>`).join("")}
-          ${col.length>lim?`<div class="kmore">+ ${fN(col.length-lim)} — use os filtros ou a tela de Leads</div>`:""}
-          ${!col.length?`<div class="kmore">Arraste para cá</div>`:""}</div></div>`; }).join("");
-    let arrastando = null;
-    $$(".kc").forEach(c => { c.ondragstart = e => { arrastando=c.dataset.id; c.classList.add("drag"); e.dataTransfer.effectAllowed="move"; };
-      c.ondragend = () => c.classList.remove("drag");
-      c.onclick = e => { if(!e.target.closest("[data-excluir-lead]")) abreLead(c.dataset.id); }; });
-    $$(".kcol").forEach(col => {
-      col.ondragover = e => { e.preventDefault(); col.classList.add("drop"); };
-      col.ondragleave = e => { if(!col.contains(e.relatedTarget)) col.classList.remove("drop"); };
-      col.ondrop = async e => { e.preventDefault(); col.classList.remove("drop"); const st=col.dataset.st, l=S.map[arrastando]; if(!l||l.status===st) return;
-        l.status=st; l.atualizado_em=Date.now()/1000; draw();
-        try{ upsertLead(await api(`/api/leads/${encodeURIComponent(l.id)}`,{method:"PATCH",body:{status:st}})); toast(`${l.nome} → ${NOME_ST[st]}`); }catch(err){ toast(err.message); } };
-    });
-  };
-  $("#kq").oninput = e => { FK.texto=e.target.value; ls.set("fk",FK); draw(); };
-  $("#kb").onchange = e => { FK.busca=e.target.value; ls.set("fk",FK); draw(); };
-  $("#kwa").onclick = e => { FK.wa=!FK.wa; ls.set("fk",FK); e.currentTarget.classList.toggle("on",FK.wa); draw(); };
-  VIEWS.funil._draw = draw;
-  draw();
-};
 

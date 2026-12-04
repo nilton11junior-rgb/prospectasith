@@ -31,7 +31,7 @@ import rotas_lixeira
 import rotas_scraper
 import exclusao_buscas
 import rotas_auth
-import rotas_filtros
+import rotas_filtros, material_video
 from seguranca_http import (CABECALHOS_SEGURANCA, LIMITE_CORPO, host_permitido, host_publico, origem_permitida)
 
 
@@ -61,6 +61,7 @@ def carregar():
     camp = config.get("campanhas") or {}
     config["campanhas"] = {sid: {**json.loads(json.dumps(CAMPANHAS_PADRAO[sid])), **(camp.get(sid) or {})} for sid in SEGMENTOS}
     config["followup"] = {**json.loads(json.dumps(FOLLOWUP_PADRAO)), **(config.get("followup") or {})}
+    config["material_video"] = material_video.normalizar(config.get("material_video"))
     if config.get("roteiros_versao", 0) < ROTEIROS_VERSAO:
         migra_roteiros()
     conversas.update(_le(ARQ_CONVERSAS, {}))
@@ -185,7 +186,7 @@ class H(BaseHTTPRequestHandler):
     def _atendimento(self, metodo, path):
         return (rotas_auditoria.atender(self, metodo, path) or rotas_scraper.atender(self, metodo, path)
                 or rotas_lixeira.atender(self, metodo, path) or rotas_atendimento.atender(self, metodo, path)
-                or rotas_filtros.atender(self, metodo, path))
+                or rotas_filtros.atender(self, metodo, path) or material_video.atender(self, metodo, path))
 
     def do_GET(self):
         if self._guarda("GET"):

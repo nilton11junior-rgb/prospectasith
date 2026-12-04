@@ -17,9 +17,19 @@ def resumo_busca(b):
     return out
 
 
+def _ultima_nota(l):
+    """Último texto de WhatsApp, nota ou resposta, para o quadro sem devolver o histórico inteiro."""
+    for evento in reversed(l.get("historico") or []):
+        if evento.get("tipo") in ("nota", "whatsapp", "resposta") and str(evento.get("txt") or "").strip():
+            return str(evento["txt"]).strip()[:180]
+    return ""
+
+
 def lead_publico(l):
-    return {k: v for k, v in l.items() if k not in ("historico", "auditoria")} | {"n_hist": len(l.get("historico", [])),
-                                                                "segmento": segmento_de(l) or segmento_de(l, so_ativos=False)}
+    return {k: v for k, v in l.items() if k not in ("historico", "auditoria")} | {
+        "n_hist": len(l.get("historico", [])),
+        "ultima_nota": _ultima_nota(l),
+        "segmento": segmento_de(l) or segmento_de(l, so_ativos=False)}
 
 
 def painel_inicio():
