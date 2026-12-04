@@ -2,7 +2,7 @@
 import random, re
 from datetime import datetime
 from estado import config
-from agenda import BR
+from agenda import BR, fmt_slot, proximos_slots
 
 
 REDES = ("instagram.com", "facebook.com", "wa.me", "whatsapp.com", "linktr.ee")
@@ -48,9 +48,34 @@ def segmento_de(l, so_ativos=True):
     return None
 
 
-def saudacao():
-    h = datetime.now(BR).hour
+def saudacao(agora=None):
+    """Pelo relógio de Brasília: bom dia até 11h59, boa tarde até 17h59, boa noite só a partir das 18h. As janelas de envio
+    do disparo (disparo.na_janela) terminam às 18h, então 'Boa noite' nunca sai dentro delas."""
+    h = (agora or datetime.now(BR)).hour
     return "Bom dia" if h < 12 else "Boa tarde" if h < 18 else "Boa noite"
+
+
+_TITULOS = {"dr", "dr.", "dra", "dra.", "doutor", "doutora", "prof", "prof.", "profa", "profa."}
+
+
+def primeiro_nome(pessoa):
+    """'maria silva' -> 'Maria'; 'Dr. lucas martins' -> 'Dr. Lucas'. Vazio se não houver nome utilizável."""
+    partes = re.sub(r"[^\wÀ-ÿ.\- ]", "", str(pessoa or "")).split()[:2]
+    if not partes:
+        return ""
+    if partes[0].lower() in _TITULOS and len(partes) > 1:
+        nome = f"{partes[0].capitalize()} {partes[1].capitalize()}"
+    else:
+        nome = partes[0].capitalize() if partes[0].islower() or partes[0].isupper() else partes[0]
+    return nome[:30]
+
+
+_DIAS_SEMANA = ["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"]
+
+
+def dia_da_semana(ts):
+    """'segunda', 'terça'... do timestamp (Brasília), para 'tinha te dado um oi na {dia_semana}'."""
+    return _DIAS_SEMANA[datetime.fromtimestamp(ts, BR).weekday()]
 
 
 def nome_curto(nome):
@@ -77,7 +102,13 @@ def artigo(nome):
     return "o" if palavra in _MASCULINOS else "a"
 
 
-def preenche(texto, l):
+def preenche(texto, l, extras=None, fallback=True):
+    """Troca as {variáveis} pelos dados do lead. Variáveis novas do banco de abordagens, com fallback seguro:
+    {pessoa} (campo pessoa do lead; sem ele vira 'pessoal da/do {nome}' e 'com você' vira 'com vocês'), {observacao} (campo
+    observacao; sem ele, frase neutra), {horario1}/{horario2} (2 horários livres da agenda; sem eles NÃO se inventa horário: ficam literais e o disparo troca o texto)
+    e, via extras, {dia_semana}, {assunto}, {assunto_3_palavras}. Com fallback=False as que faltam ficam literais (uso em
+    exemplos para a IA)."""
+    extras = extras or {}
     nota, aval = l.get("nota") or 0, l.get("avaliacoes") or 0
     # {elogio}: só elogia o que é verdade; vazio para nota mediana (o texto continua natural sem ele)
     elogio = (" com ótimas avaliações" if nota >= 4.6 and aval >= 15 else
@@ -89,6 +120,30 @@ def preenche(texto, l):
     gancho = (f"Vi que {a} {nome} tem ótimas avaliações no Google." if nota >= 4.6 and aval >= 15 else
               f"Vi que {a} {nome} tem boas avaliações no Google." if nota >= 4.2 and aval >= 5 else
               f"Vi {a} {nome} aqui no Google.")
+    pessoa = primeiro_nome(l.get("pessoa"))
+    if "{pessoa}" in texto:
+        if pessoa:
+            texto = texto.replace("{pessoa}", pessoa)
+        elif fallback:
+            texto = re.sub(r"(^|[.!?]\s+|\n)\{pessoa\}", r"\1Pessoal da {nome}", texto).replace("{pessoa}", "pessoal da {nome}")
+            texto = texto.replace("com você", "com vocês")
+    observ = re.sub(r"\s+", " ", str(l.get("observacao") or "")).strip(" .")[:300]
+    if "{observacao}" in texto and (observ or fallback):
+        texto = texto.replace("{observacao}", observ or "dá para melhorar a presença online d{a} {nome}".replace("{a}", a))
+    if "{horario1}" in texto or "{horario2}" in texto:
+        h1, h2 = extras.get("horario1"), extras.get("horario2")
+        if not (h1 and h2):
+            try:
+                livres = [fmt_slot(s) for s in proximos_slots(2)]
+            except Exception:
+                livres = []
+            h1, h2 = (livres + [None, None])[:2] if len(livres) >= 2 else (None, None)
+        if h1 and h2:
+            texto = texto.replace("{horario1}", h1).replace("{horario2}", h2)
+        # sem 2 horários livres de verdade não se inventa horário: a variável fica e o disparo recusa/troca o texto
+    for chave, padrao in (("dia_semana", "semana"), ("assunto", "presença online"), ("assunto_3_palavras", "presença online")):
+        if "{" + chave + "}" in texto and (extras.get(chave) or fallback):
+            texto = texto.replace("{" + chave + "}", str(extras.get(chave) or padrao))
     if a == "o":  # os roteiros escrevem "a/da/na {nome}"; concorda com o nome masculino
         texto = re.sub(r"\b(d|n)a \{nome\}", r"\1o {nome}", texto)
         texto = re.sub(r"(^|[\s(])a \{nome\}", r"\1o {nome}", texto)
@@ -97,6 +152,11 @@ def preenche(texto, l):
            .replace("{categoria}", (l.get("categoria") or "empresas").lower()).replace("{nota}", str(nota).replace(".", ","))
            .replace("{avaliacoes}", str(aval)).replace("{elogio}", elogio).replace("{saudacao}", saudacao()))
     return re.sub(r"[ \t]+", " ", out).strip()
+
+
+def variaveis_sobrando(texto):
+    """Variáveis {assim} que ficaram sem valor depois do preenche (o disparo não envia texto com sobra)."""
+    return re.findall(r"\{\w+\}", texto or "")
 
 
 _ultima_variante = {}

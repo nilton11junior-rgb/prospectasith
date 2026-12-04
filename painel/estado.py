@@ -7,6 +7,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 sys.path.insert(0, os.path.join(HERE, os.pardir, "scripts"))
 import scrape as kit  # noqa: E402  (reaproveita req, grid, dedupe, extração de email/redes)
+from roteiros import BASE_PADRAO  # noqa: E402
 
 
 PORT = int(os.environ.get("PAINEL_PORT", "8090"))
@@ -52,9 +53,8 @@ CAMPOS_CONTATO = ("nome", "categoria", "telefone", "tel_digitos", "tel_tipo", "w
 
 
 CONFIG_PADRAO = {"templates": [
-    {"id": "apresentacao", "nome": "Primeiro contato",
-     "texto": "Olá, tudo bem? Encontrei a {nome} no Google Maps aqui em {cidade} e queria conversar rapidinho "
-              "sobre uma ideia para trazer mais clientes para vocês. Posso te mandar?"},
+    {"id": "apresentacao", "nome": "Primeiro contato (saudação D0)",
+     "texto": "Oi, {pessoa}! {saudacao}, aqui é o Nilton, da SITH.IA. Tudo bem com você?"},
     {"id": "sem_site", "nome": "Para quem não tem site",
      "texto": "Oi! Vi a {nome} no Google com ótimas avaliações, mas não encontrei um site de vocês. "
               "Trabalho justamente ajudando {categoria} de {cidade} a aparecer melhor na internet. Posso te mostrar um exemplo?"},
@@ -62,7 +62,7 @@ CONFIG_PADRAO = {"templates": [
      "texto": "Oi, tudo certo? Passando aqui para retomar nossa conversa sobre a {nome}. Conseguiu dar uma olhada?"},
 ], "padrao": "apresentacao", "auto_contatado": True,
     # agente de atendimento (IA) que responde os leads no WhatsApp interno
-    "agente": {"base": "", "instrucoes": "", "auto_responder": False, "modelo": "sonnet", "espera_s": 25},
+    "agente": {"base": BASE_PADRAO, "instrucoes": "", "auto_responder": False, "modelo": "sonnet", "espera_s": 25},
     # horários livres para reuniões/chamadas (dias: 0=segunda … 6=domingo)
     "agenda": {"dias": [0, 1, 2, 3, 4], "inicio": "09:00", "fim": "18:00", "duracao": 30, "antecedencia_h": 2},
     # disparo automático da primeira mensagem para leads novos com WhatsApp

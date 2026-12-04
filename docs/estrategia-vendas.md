@@ -4,13 +4,13 @@ Método do usuário, em 7 etapas: encontrar, abordar, criar conexão, descobrir 
 
 ## 1. Primeiro contato (o que o painel envia sozinho)
 
-- Onde achar: Google Maps, Instagram, comércio local. Canais, em ordem: WhatsApp, DM do Instagram, ligação. (O painel só envia por WhatsApp.)
-- Abertura: elogio + algo específico do negócio + uma **pergunta**.
-- 1ª mensagem: curta, **sem link, sem preço, sem pitch**.
-- Não falar "faço sites", preço nem proposta pronta.
-- Interesse se desperta com pergunta, não com oferta.
-- Exemplo do método: "Oi, pessoal! Vi que o Aroma Café está bem posicionado no Google. Vocês têm um site próprio ou o link ainda direciona apenas para o Instagram?"
-- No painel: `{gancho}` faz o elogio sem inventar (cita avaliações só com nota 4,2+); cada segmento tem 3 variações em rodízio.
+Atualizado com o banco de abordagens (`painel/banco_abordagens.json`) e o playbook do Star-Lord v1.4.
+
+- **D0 é só a saudação do Nilton:** "Oi, [Nome]! Bom dia, aqui é o Nilton, da SITH.IA. Tudo bem com você?" (sem nome da pessoa: "Oi, pessoal da [empresa]! ... Tudo bem com vocês?"). Sem link, sem preço, sem pitch, sem anexo, sem emoji. Nunca "por aqui está tudo bem".
+- **O gancho vem depois que a pessoa responde** (quem escreve é a IA, com 3 a 5 exemplos do banco como guia): observação verificável + uma pergunta + "Se não quiser receber, é só avisar." `{gancho}` faz o elogio sem inventar (cita avaliações só com nota 4,2+).
+- Onde achar: Google Maps, Instagram, comércio local. O painel só envia por WhatsApp.
+- Janelas de envio: dias úteis, 9h às 12h e 14h às 18h (Brasília). Sem almoço, sem noite, sem fim de semana.
+- Campos do lead usados nas mensagens: `pessoa` (primeiro nome de quem decide), `observacao` (fato verificável sobre o negócio) e `tem_chatbot` (marcado sozinho quando a resposta parece robô).
 
 ## 2. Relacionamento (a IA)
 
@@ -30,11 +30,14 @@ Nunca perguntar "você quer comprar?". Quem conduz controla o próximo passo: co
 
 Mostrar na tela, não descrever. Valor: site = mais cliente. Falar preço com segurança, sem pedir desculpa. Proposta: escopo + prazo + forma de pagamento. Justificar R$ 1.000 / R$ 2.000+ (retorno x custo). "Está caro": comparar com o que ele ganha. "Vou pensar": achar a objeção real. Fechar: próximo passo + entrada/sinal.
 
-**A IA nunca fala de preço, valor ou prazo.** Se perguntarem, diz que depende do negócio e oferece os dois horários da chamada.
+**A IA nunca oferece preço nem promete prazo.** Só se o lead perguntar, e sempre como "a partir de" com o valor da tabela aprovada (a base do agente); sistema, app, desconto e fora da tabela vão para o Nilton. Depois, convida para a chamada de 15 a 20 minutos com dois horários.
 
 ## 6. Follow-up
 
-Sequência: dia 1 apresentação, dia 2 follow-up, dia 4 novo contato, dia 7 última tentativa. Sempre algo novo, nunca "e aí?". Para quando o lead responde, pede para parar ou muda de etapa. No painel: `dias = [1, 3, 6]` depois da 1ª mensagem; a última tentativa usa Sim ou Sim com saída fácil. Ainda não existe: follow-up depois da proposta enviada, "visualizou e não respondeu" e recuperar cliente que sumiu.
+- **D3 a D5:** um toque leve, só para quem não respondeu à saudação. **D7 a D10:** encerramento cordial e ponto final (sem terceiro toque). O dia exato de cada conversa é sorteado de forma estável dentro da faixa.
+- **48 h:** um toque só, para fio que já respondeu e esfriou (nossa última mensagem tem de 48 h a 5 dias, o Nilton não assumiu, não há reunião marcada nem pedido de parar). Depois de 5 dias, fica para o Nilton decidir.
+- Sempre algo novo, nunca "e aí?". Para quando o lead responde, pede para parar, ou fecha. Reabrir depois de 30 dias só com motivo novo e o Nilton autorizando.
+- Entradas do banco marcadas `deve_escalar`, `requer_condicao`, `bloqueado_ate` ou `depende_aprovacao_nilton` nunca saem sozinhas.
 
 ## 7. Pós-venda (vai para Clientes e Tarefas)
 

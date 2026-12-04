@@ -74,8 +74,13 @@ class Followup(unittest.TestCase):
                                                     "msgs": [{"t": time.time() - 3 * 86400, "de": "auto", "txt": "oi"}]}
 
     def test_vence_no_prazo(self):
+        self.c["msgs"][0]["t"] = time.time() - 5.5 * 86400   # D3 a D5: com 5,5 dias já venceu para qualquer conversa
         _, l, k = app.proximo_followup()
         self.assertEqual((l["id"], k), ("a", 0))
+
+    def test_nao_antes_de_3_dias(self):
+        self.c["msgs"][0]["t"] = time.time() - 2.5 * 86400
+        self.assertIsNone(app.proximo_followup())
 
     def test_nao_antes_do_prazo(self):
         self.c["msgs"][0]["t"] = time.time() - 3600

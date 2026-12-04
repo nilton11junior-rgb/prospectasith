@@ -153,6 +153,13 @@ def atender(h, metodo, path):
                 fu = config["followup"]
                 if "ativo" in f: fu["ativo"] = bool(f["ativo"])
                 if "dias" in f: fu["dias"] = [max(1, min(60, float(x))) for x in f["dias"]][:4]
+                if "dias_max" in f: fu["dias_max"] = [max(1, min(60, float(x))) for x in f["dias_max"]][:4]
+                es = f.get("esfriado")
+                if isinstance(es, dict):  # toque de 48 h em fio que respondeu e esfriou
+                    alvo_es = fu.setdefault("esfriado", {})
+                    if "ativo" in es: alvo_es["ativo"] = bool(es["ativo"])
+                    if "horas" in es: alvo_es["horas"] = max(24, min(240, float(es["horas"])))
+                    if "variantes" in es: alvo_es["variantes"] = [str(v)[:1500] for v in es["variantes"] if str(v).strip()][:6]
                 if "variantes" in f: fu["variantes"] = [[str(v)[:1500] for v in grupo if str(v).strip()][:6] for grupo in f["variantes"]][:4]
         salvar_config(); h._envia(200, {"ok": True}); return True
     if path == "/api/campanhas/previa" and metodo == "POST":
