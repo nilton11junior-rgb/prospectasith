@@ -75,7 +75,16 @@ async function carregaBuscas(){
   try{ S.buscas = await api("/api/buscas"); }catch{ return false; }
   return S.buscas.some(b => antes[b.id] && antes[b.id]!==b.estado && b.estado==="concluida");
 }
-function upsertLead(l){ const p = {...l, n_hist:(l.historico||[]).length}; delete p.historico;
+function upsertLead(l){
+  const p = {...l, n_hist:(l.historico||[]).length};
+  if(p.ultima_nota==null){
+    p.ultima_nota = "";
+    for(let i=(l.historico||[]).length-1; i>=0; i--){
+      const e = l.historico[i];
+      if(["nota","whatsapp","resposta"].includes(e.tipo) && String(e.txt||"").trim()){ p.ultima_nota = String(e.txt).trim().slice(0,180); break; }
+    }
+  }
+  delete p.historico;
   S.map[l.id] = p; const i = S.leads.findIndex(x=>x.id===l.id); if(i>=0) S.leads[i]=p; else S.leads.push(p); }
 
 // ═════════════ navegação ═════════════
@@ -83,7 +92,7 @@ function upsertLead(l){ const p = {...l, n_hist:(l.historico||[]).length}; delet
 const NAV = [
   {solto:["inicio","Início","home"]},
   {id:"prospeccao", nome:"Prospecção", ic:"search", itens:[["scraper","Scraper com mapa","pin"],["nova","Busca avançada","plus"],["buscas","Buscas","hist"],["leads","Leads","users"],["oportunidades","Oportunidades","trend"],["funil","Funil de vendas","kanban"],["lixeira","Lixeira","trash"]]},
-  {id:"atendimento", nome:"Atendimento", ic:"msg", itens:[["whatsapp","WhatsApp interno","wa"],["campanhas","Campanhas","send"],["agente","Agente IA","spark"],["agenda","Agenda","cal"]]},
+  {id:"atendimento", nome:"Atendimento", ic:"msg", itens:[["campanhas","Campanhas","send"],["agente","Agente IA","spark"],["agenda","Agenda","cal"]]},
   {id:"ajustes", nome:"Ajustes", ic:"gear", itens:[["mensagens","Mensagens","msg"],["config","Configurações","gear"]]},
 ];
 const NAV_ABERTOS = ls.get("navAbertos", {});   // grupo -> true/false escolhido por você; o grupo da tela atual sempre abre
@@ -92,7 +101,6 @@ function rota(){ const h = location.hash.replace(/^#\/?/,"") || "inicio"; const 
 function avisoDe(r){
   if(r==="buscas"){ const n = S.buscas.filter(b=>b.estado==="rodando"||b.estado==="na_fila").length; return n && {n, cls:"pulse", aviso:true}; }
   if(r==="lixeira") return S.nLixeira && {n:S.nLixeira, cls:"mudo", aviso:true};
-  if(r==="whatsapp") return S.naoLidas && {n:S.naoLidas, cls:"", aviso:true};
   if(r==="leads") return S.leads.length && {n:fN(S.leads.length), cls:"mudo", aviso:false};
   return 0;
 }

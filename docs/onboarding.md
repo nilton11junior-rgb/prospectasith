@@ -21,7 +21,7 @@ Cada instalação cria sua própria base local e pode rodar de forma independent
 
 1. Dois cliques em `Prospecta SITH.IA.cmd`. Ele liga os dois motores e o painel em http://127.0.0.1:8090, e prepara Docker/WAHA em segundo plano.
 2. Crie a senha do painel (só no próprio computador).
-3. **WhatsApp interno → Conectar** e escaneie o QR (WhatsApp → Dispositivos conectados). O QR vence em ~1 min.
+3. O envio do dia a dia sai pelo WhatsApp Web, fora do painel. O painel não mostra os fios. O que foi enviado entra na ficha do lead (histórico e observações) e no quadro **Funil de vendas**. Em **Ajustes → Configurações**, **Conectar WhatsApp** só pareia o WAHA no clique. Abrir a tela não inicia a sessão.
 4. **Scraper com mapa**: nicho + bairro/cidade. Quando concluir, clique em **Importar para o CRM**. **Busca avançada** conserva a fila/enriquecimento anteriores e importa automaticamente seus resultados.
 5. **Agente IA**: preencha base de conhecimento e instruções. **Campanhas**: revise segmentos e mensagens. O disparo automático vem desligado.
 

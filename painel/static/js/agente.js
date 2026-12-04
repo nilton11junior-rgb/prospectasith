@@ -11,7 +11,7 @@ VIEWS.agente = async (leadId) => {
   const buscasOk = S.buscas.filter(b=>b.estado==="concluida");
   const prox = AG.envios.proximo*1000 > Date.now() ? new Date(AG.envios.proximo*1000).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}) : "agora";
   $("#page").innerHTML = `<div class="ph fade"><div><h1>Agente de atendimento IA</h1><p>Treine a abordagem, escolha um alvo e aprove a primeira mensagem. A IA acompanha as respostas, marca a chamada na agenda e movimenta o funil.</p></div>
-    <div class="acts"><a class="btn" href="#/whatsapp">${ic("wa")}Conversas</a><button class="btn pri" id="agSalva">${ic("check")}Salvar</button></div></div>
+    <div class="acts"><a class="btn" href="#/funil">${ic("kanban")}Quadro</a><button class="btn pri" id="agSalva">${ic("check")}Salvar</button></div></div>
     ${AG.claude?"":`<div class="note err fade" style="margin-bottom:14px">${ic("flag")}<span>Claude Code não encontrado neste computador. Instale e faça login com <code>claude</code> para a IA funcionar (usa sua assinatura, sem chave de API).</span></div>`}
     <div class="grid g2 fade" style="align-items:start">
       <div class="card"><div class="card-h"><h3>${ic("spark")} Pré-treinamento</h3></div><div class="card-b">
@@ -87,7 +87,7 @@ VIEWS.agente = async (leadId) => {
     $("#pmE").onclick = async () => { const t=$("#pmX").value.trim(); if(!t) return toast("Escreva a mensagem.");
       if(!confirma("pm"+l.id,`Enviar para ${l.nome}?`)) return;
       $("#pmE").disabled = true;
-      try{ const r = await api("/api/wa/enviar",{method:"POST",body:{lead_id:l.id,texto:t}}); upsertLead(r.lead); toast("Mensagem enviada"); location.hash = `#/whatsapp/${r.conversa.numero}`; }
+      try{ const r = await api("/api/wa/enviar",{method:"POST",body:{lead_id:l.id,texto:t}}); upsertLead(r.lead); toast("Mensagem enviada. O registro fica na ficha do lead."); abreLead(l.id); }
       catch(err){ toast(err.message); $("#pmE").disabled=false; } }; };
   $("#agQ").oninput = desenhaLista; desenhaLista(); desenhaAlvo();
   $("#smB").onclick = async () => { const t=$("#smT").value.trim(); if(!t) return;
