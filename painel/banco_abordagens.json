@@ -2565,7 +2565,8 @@
       "quando_nao_usar": "Nunca 'adorei seu perfil 😍'. Elogio sem detalhe específico vai para a lixeira mental.",
       "origem_pagina": "p. 25 (DM-01)",
       "ideia_original": "DM-01: o detalhe específico prova que não é disparo; a pergunta final cria loop aberto.",
-      "notas": "Canal Instagram não está no playbook do Star-Lord (WhatsApp). Sugestão: Professor X ou Viúva Negra operam, com limites de volume que o Nilton precisa definir."
+      "notas": "Canal Instagram não está no playbook do Star-Lord (WhatsApp). Sugestão: Professor X ou Viúva Negra operam, com limites de volume que o Nilton precisa definir.",
+      "depende_aprovacao_nilton": true
     },
     {
       "id": "DMI-02",
@@ -2580,7 +2581,8 @@
       "quando_nao_usar": "Nunca comentar com pitch ('faço sites, chama na DM'). Não mandar a DM antes de responderem o comentário.",
       "origem_pagina": "p. 25 (DM-02)",
       "ideia_original": "DM-02: comentário público esquenta; a DM chega a quem você já não é estranho.",
-      "notas": "Canal Instagram não está no playbook do Star-Lord (WhatsApp). Sugestão: Professor X ou Viúva Negra operam, com limites de volume que o Nilton precisa definir."
+      "notas": "Canal Instagram não está no playbook do Star-Lord (WhatsApp). Sugestão: Professor X ou Viúva Negra operam, com limites de volume que o Nilton precisa definir.",
+      "depende_aprovacao_nilton": true
     },
     {
       "id": "DMI-03",
@@ -2595,7 +2597,8 @@
       "quando_nao_usar": "Nunca responder story velho com pergunta pesada.",
       "origem_pagina": "p. 26 (DM-03)",
       "ideia_original": "DM-03: resposta de story cai na caixa principal; é a porta lateral mais aberta.",
-      "notas": "Canal Instagram não está no playbook do Star-Lord (WhatsApp). Sugestão: Professor X ou Viúva Negra operam, com limites de volume que o Nilton precisa definir."
+      "notas": "Canal Instagram não está no playbook do Star-Lord (WhatsApp). Sugestão: Professor X ou Viúva Negra operam, com limites de volume que o Nilton precisa definir.",
+      "depende_aprovacao_nilton": true
     },
     {
       "id": "DMI-04",
@@ -2610,7 +2613,8 @@
       "quando_nao_usar": "Nunca o print junto com a primeira mensagem.",
       "origem_pagina": "p. 26 (DM-04)",
       "ideia_original": "DM-04: sem o 'sim' vira panfleto; com o 'sim', vira revelação.",
-      "notas": "Canal Instagram não está no playbook do Star-Lord (WhatsApp). Sugestão: Professor X ou Viúva Negra operam, com limites de volume que o Nilton precisa definir."
+      "notas": "Canal Instagram não está no playbook do Star-Lord (WhatsApp). Sugestão: Professor X ou Viúva Negra operam, com limites de volume que o Nilton precisa definir.",
+      "depende_aprovacao_nilton": true
     },
     {
       "id": "DMI-05",
@@ -2625,7 +2629,8 @@
       "quando_nao_usar": "Nunca 'vocês precisam de um site'.",
       "origem_pagina": "p. 27 (DM-05)",
       "ideia_original": "DM-05.",
-      "notas": "Canal Instagram não está no playbook do Star-Lord (WhatsApp). Sugestão: Professor X ou Viúva Negra operam, com limites de volume que o Nilton precisa definir."
+      "notas": "Canal Instagram não está no playbook do Star-Lord (WhatsApp). Sugestão: Professor X ou Viúva Negra operam, com limites de volume que o Nilton precisa definir.",
+      "depende_aprovacao_nilton": true
     },
     {
       "id": "DMI-06",
@@ -2640,7 +2645,8 @@
       "quando_nao_usar": "Nunca 'tá largado, né?'.",
       "origem_pagina": "p. 27 (DM-06)",
       "ideia_original": "DM-06.",
-      "notas": "Canal Instagram não está no playbook do Star-Lord (WhatsApp). Sugestão: Professor X ou Viúva Negra operam, com limites de volume que o Nilton precisa definir."
+      "notas": "Canal Instagram não está no playbook do Star-Lord (WhatsApp). Sugestão: Professor X ou Viúva Negra operam, com limites de volume que o Nilton precisa definir.",
+      "depende_aprovacao_nilton": true
     },
     {
       "id": "DMI-07",
@@ -2655,7 +2661,8 @@
       "quando_nao_usar": "Despejar a oferta ali. Carga pesada fica; carga leve chega.",
       "origem_pagina": "p. 28 (DM-07)",
       "ideia_original": "DM-07.",
-      "notas": "Canal Instagram não está no playbook do Star-Lord (WhatsApp). Sugestão: Professor X ou Viúva Negra operam, com limites de volume que o Nilton precisa definir."
+      "notas": "Canal Instagram não está no playbook do Star-Lord (WhatsApp). Sugestão: Professor X ou Viúva Negra operam, com limites de volume que o Nilton precisa definir.",
+      "depende_aprovacao_nilton": true
     },
     {
       "id": "DMI-08",
@@ -2670,7 +2677,8 @@
       "quando_nao_usar": "Mandar 4 balões seguidos.",
       "origem_pagina": "p. 28 (DM-08)",
       "ideia_original": "DM-08: não menciona problema com WhatsApp e oferece dois canais quentes. O áudio do cofre fica opcional (regra do Nilton).",
-      "notas": "Canal Instagram não está no playbook do Star-Lord (WhatsApp). Sugestão: Professor X ou Viúva Negra operam, com limites de volume que o Nilton precisa definir."
+      "notas": "Canal Instagram não está no playbook do Star-Lord (WhatsApp). Sugestão: Professor X ou Viúva Negra operam, com limites de volume que o Nilton precisa definir.",
+      "depende_aprovacao_nilton": true
     },
     {
       "id": "DMI-09",
@@ -2685,7 +2693,9 @@
       "quando_nao_usar": "Nunca citar alguém que mal te conhece nem inventar a fala.",
       "origem_pagina": "p. 29 (DM-09)",
       "ideia_original": "DM-09: indicação vira cena. Sem 'tô obedecendo' (tom do cofre que não é o do Nilton).",
-      "notas": "Canal Instagram não está no playbook do Star-Lord (WhatsApp). Sugestão: Professor X ou Viúva Negra operam, com limites de volume que o Nilton precisa definir."
+      "notas": "Canal Instagram não está no playbook do Star-Lord (WhatsApp). Sugestão: Professor X ou Viúva Negra operam, com limites de volume que o Nilton precisa definir.",
+      "requer_condicao": "indicação real e autorizada (sem exceção de indicação no D0)",
+      "depende_aprovacao_nilton": true
     },
     {
       "id": "EML-01",
@@ -2705,7 +2715,8 @@
         "{pessoa}, me passaram seu e-mail",
         "Sobre o {assunto_curto} da {nome}"
       ],
-      "notas": "E-mail NÃO está no playbook. Só B2B, endereço comercial, 50 a 125 palavras, texto puro, sem anexo, no máximo 1 link, UMA pergunta sim/não, identificação real e saída ('se preferir não receber, é só responder não'). Decisão do Nilton sobre quem envia."
+      "notas": "E-mail NÃO está no playbook. Só B2B, endereço comercial, 50 a 125 palavras, texto puro, sem anexo, no máximo 1 link, UMA pergunta sim/não, identificação real e saída ('se preferir não receber, é só responder não'). Decisão do Nilton sobre quem envia.",
+      "depende_aprovacao_nilton": true
     },
     {
       "id": "EML-02",
@@ -2725,7 +2736,8 @@
         "Algo que notei na {nome}",
         "{pessoa}, pergunta rápida"
       ],
-      "notas": "E-mail NÃO está no playbook. Só B2B, endereço comercial, 50 a 125 palavras, texto puro, sem anexo, no máximo 1 link, UMA pergunta sim/não, identificação real e saída ('se preferir não receber, é só responder não'). Decisão do Nilton sobre quem envia."
+      "notas": "E-mail NÃO está no playbook. Só B2B, endereço comercial, 50 a 125 palavras, texto puro, sem anexo, no máximo 1 link, UMA pergunta sim/não, identificação real e saída ('se preferir não receber, é só responder não'). Decisão do Nilton sobre quem envia.",
+      "depende_aprovacao_nilton": true
     },
     {
       "id": "EML-03",
@@ -2745,7 +2757,8 @@
         "Uma pergunta sobre {area_da_dor}",
         "{nome} e os pedidos perdidos"
       ],
-      "notas": "E-mail NÃO está no playbook. Só B2B, endereço comercial, 50 a 125 palavras, texto puro, sem anexo, no máximo 1 link, UMA pergunta sim/não, identificação real e saída ('se preferir não receber, é só responder não'). Decisão do Nilton sobre quem envia."
+      "notas": "E-mail NÃO está no playbook. Só B2B, endereço comercial, 50 a 125 palavras, texto puro, sem anexo, no máximo 1 link, UMA pergunta sim/não, identificação real e saída ('se preferir não receber, é só responder não'). Decisão do Nilton sobre quem envia.",
+      "depende_aprovacao_nilton": true
     },
     {
       "id": "EML-04",
@@ -2764,7 +2777,8 @@
         "O que mudou em um {categoria} de {cidade}",
         "Antes e depois: {categoria} em {cidade}"
       ],
-      "notas": "E-mail NÃO está no playbook. Só B2B, endereço comercial, 50 a 125 palavras, texto puro, sem anexo, no máximo 1 link, UMA pergunta sim/não, identificação real e saída ('se preferir não receber, é só responder não'). Decisão do Nilton sobre quem envia."
+      "notas": "E-mail NÃO está no playbook. Só B2B, endereço comercial, 50 a 125 palavras, texto puro, sem anexo, no máximo 1 link, UMA pergunta sim/não, identificação real e saída ('se preferir não receber, é só responder não'). Decisão do Nilton sobre quem envia.",
+      "depende_aprovacao_nilton": true
     },
     {
       "id": "EML-05",
@@ -2783,7 +2797,8 @@
         "{nome} + clientes novos",
         "15 minutos, {pessoa}?"
       ],
-      "notas": "E-mail NÃO está no playbook. Só B2B, endereço comercial, 50 a 125 palavras, texto puro, sem anexo, no máximo 1 link, UMA pergunta sim/não, identificação real e saída ('se preferir não receber, é só responder não'). Decisão do Nilton sobre quem envia."
+      "notas": "E-mail NÃO está no playbook. Só B2B, endereço comercial, 50 a 125 palavras, texto puro, sem anexo, no máximo 1 link, UMA pergunta sim/não, identificação real e saída ('se preferir não receber, é só responder não'). Decisão do Nilton sobre quem envia.",
+      "depende_aprovacao_nilton": true
     },
     {
       "id": "EML-06",
@@ -2802,7 +2817,8 @@
         "Uma oportunidade no site da {nome}",
         "{pessoa}, notei algo na presença de vocês"
       ],
-      "notas": "E-mail NÃO está no playbook. Só B2B, endereço comercial, 50 a 125 palavras, texto puro, sem anexo, no máximo 1 link, UMA pergunta sim/não, identificação real e saída ('se preferir não receber, é só responder não'). Decisão do Nilton sobre quem envia."
+      "notas": "E-mail NÃO está no playbook. Só B2B, endereço comercial, 50 a 125 palavras, texto puro, sem anexo, no máximo 1 link, UMA pergunta sim/não, identificação real e saída ('se preferir não receber, é só responder não'). Decisão do Nilton sobre quem envia.",
+      "depende_aprovacao_nilton": true
     },
     {
       "id": "EML-07",
@@ -2821,7 +2837,8 @@
         "O que os melhores da sua área fazem",
         "Uma observação útil, sem pedido"
       ],
-      "notas": "E-mail NÃO está no playbook. Só B2B, endereço comercial, 50 a 125 palavras, texto puro, sem anexo, no máximo 1 link, UMA pergunta sim/não, identificação real e saída ('se preferir não receber, é só responder não'). Decisão do Nilton sobre quem envia."
+      "notas": "E-mail NÃO está no playbook. Só B2B, endereço comercial, 50 a 125 palavras, texto puro, sem anexo, no máximo 1 link, UMA pergunta sim/não, identificação real e saída ('se preferir não receber, é só responder não'). Decisão do Nilton sobre quem envia.",
+      "depende_aprovacao_nilton": true
     },
     {
       "id": "EML-08",
@@ -2840,7 +2857,8 @@
         "Fechando o assunto, {pessoa}",
         "Encerrando por aqui, {pessoa}"
       ],
-      "notas": "E-mail NÃO está no playbook. Só B2B, endereço comercial, 50 a 125 palavras, texto puro, sem anexo, no máximo 1 link, UMA pergunta sim/não, identificação real e saída ('se preferir não receber, é só responder não'). Decisão do Nilton sobre quem envia."
+      "notas": "E-mail NÃO está no playbook. Só B2B, endereço comercial, 50 a 125 palavras, texto puro, sem anexo, no máximo 1 link, UMA pergunta sim/não, identificação real e saída ('se preferir não receber, é só responder não'). Decisão do Nilton sobre quem envia.",
+      "depende_aprovacao_nilton": true
     },
     {
       "id": "GN-001",
