@@ -41,7 +41,8 @@ def api(metodo, caminho, corpo=None):
 
 def enxuto(l):
     return {k: l.get(k) for k in ("id", "nome", "categoria", "status", "whatsapp", "telefone", "email", "site",
-                                  "bairro", "cidade", "uf", "nota", "avaliacoes", "obs", "reuniao", "optout")}
+                                  "bairro", "cidade", "uf", "nota", "avaliacoes", "obs", "reuniao", "optout", "pessoa", "observacao",
+                                  "tem_chatbot")}
 
 
 def t_resumo(a):

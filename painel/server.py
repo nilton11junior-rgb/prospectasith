@@ -15,7 +15,7 @@ Dados (tudo local, em painel/dados/):
 import hmac, json, os, re, socket, sys, threading, time
 import urllib.error, urllib.parse, urllib.request, uuid, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from roteiros import CAMPANHAS_PADRAO, FOLLOWUP_PADRAO, ROTEIROS_VERSAO
+from roteiros import BASE_PADRAO, CAMPANHAS_PADRAO, FOLLOWUP_PADRAO, MARCA_BASE, ROTEIROS_VERSAO
 from estado import API_TOKEN, ARQ_AGENDA, ARQ_CONFIG, ARQ_CONVERSAS, ARQ_LEADS, ARQ_SESSOES, CONFIG_PADRAO, DADOS, DIR_BUSCAS, HERE, NOME_STATUS, PORT, STATUS_LEAD, TAMANHOS, _le, agenda_dados, buscas, config, conversas, fila, fila_cond, leads, lock, registrar, salvar_busca, salvar_config, salvar_leads, sessoes
 from normaliza import mesclar_leads, municipios
 from campanhas import SEGMENTOS
@@ -45,6 +45,10 @@ def migra_roteiros():
         config["campanhas"][sid].update(estrategia=padrao["estrategia"], variantes=list(padrao["variantes"]))
     ativo = config["followup"].get("ativo", True)
     config["followup"] = {**json.loads(json.dumps(FOLLOWUP_PADRAO)), "ativo": ativo}
+    # base de conhecimento da IA: guarda a antiga e acrescenta as regras novas (preço "a partir de", chatbot, reunião, robô)
+    base = config["roteiros_anteriores"]["agente_base"] = str((config.get("agente") or {}).get("base") or "")
+    if MARCA_BASE not in base:
+        config["agente"]["base"] = (base.rstrip() + "\n\n" + BASE_PADRAO).strip()
     config["roteiros_versao"] = ROTEIROS_VERSAO
     salvar_config()
 
@@ -317,6 +321,9 @@ class H(BaseHTTPRequestHandler):
             if "obs" in d:
                 l["obs"] = str(d["obs"])[:2000]
                 l["atualizado_em"] = time.time()
+            for campo, limite in (("pessoa", 60), ("observacao", 300)):  # usados nas mensagens: {pessoa} e {observacao}
+                if campo in d:
+                    l[campo], l["atualizado_em"] = re.sub(r"\s+", " ", str(d[campo] or "")).strip()[:limite], time.time()
         salvar_leads()
         self._envia(200, l)
 

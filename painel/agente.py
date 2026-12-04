@@ -3,6 +3,7 @@ import json, os, re, shutil, subprocess
 import urllib.error, urllib.parse, urllib.request
 from datetime import datetime
 from roteiros import SISTEMA_IA
+import banco_abordagens
 from estado import DADOS, NOME_STATUS, config, conversas, leads, lock, registrar, salvar_leads
 from campanhas import SEGMENTOS, escolhe_variante, preenche, segmento_de, tem_instagram, tem_site
 from agenda import BR, fmt_slot, proximos_slots, reservar
@@ -78,12 +79,16 @@ def _json_de(txt):
     return json.loads(m.group(0))
 
 
-def contexto_lead(l):
+def contexto_lead(l, c=None):
     return "\n".join(f"{k}: {v}" for k, v in (
         ("Empresa", l.get("nome")), ("Categoria", l.get("categoria")), ("Cidade", f"{l.get('bairro') or ''} {l.get('cidade') or ''} {l.get('uf') or ''}".strip()),
+        ("Pessoa que atende (primeiro nome)", l.get("pessoa") or "não sei"),
+        ("Observação verificável sobre o negócio", l.get("observacao") or "nenhuma (não invente)"),
         ("Tem site", "sim" if tem_site(l) else "não"), ("Tem Instagram", "sim" if tem_instagram(l) else "não encontrado"),
         ("Nota no Google", l.get("nota") or "—"),
-        ("Avaliações", l.get("avaliacoes") or 0), ("Etapa do funil", NOME_STATUS.get(l.get("status"), l.get("status")))))
+        ("Avaliações", l.get("avaliacoes") or 0), ("Etapa do funil", NOME_STATUS.get(l.get("status"), l.get("status"))),
+        ("Interlocutor", "PARECE CHATBOT (menu ou resposta automática): não faça gancho nem oferta, peça atendente/responsável"
+         if (c or {}).get("parece_bot") else "parece pessoa")))
     # sem as anotações privadas (obs): o lead poderia pedir para a IA repeti-las
 
 
@@ -92,9 +97,18 @@ def prompt_conversa(l, c, extra=""):
     hist = "\n".join(f"[{datetime.fromtimestamp(m['t'], BR).strftime('%d/%m %H:%M')}] "
                      f"{'LEAD' if m['de'] == 'lead' else 'NÓS'}: {m['txt']}" for m in c["msgs"][-30:])
     return (f"BASE DE CONHECIMENTO:\n{ag.get('base') or '(vazia)'}\n\nINSTRUÇÕES DE ABORDAGEM:\n{ag.get('instrucoes') or '(nenhuma)'}\n\n"
-            f"DADOS DO LEAD:\n{contexto_lead(l)}\n\n{estrategia_lead(l)}AGORA: {datetime.now(BR).strftime('%A %d/%m/%Y %H:%M')} (Brasília)\n"
+            f"DADOS DO LEAD:\n{contexto_lead(l, c)}\n\n{estrategia_lead(l)}{exemplos_banco(l, c)}AGORA: {datetime.now(BR).strftime('%A %d/%m/%Y %H:%M')} (Brasília)\n"
             f"HORÁRIOS LIVRES (use o formato exato): {', '.join(proximos_slots()) or 'nenhum — ofereça retornar depois'}\n\n"
             f"CONVERSA ATÉ AGORA:\n{hist or '(nenhuma)'}\n{extra}")
+
+
+def exemplos_banco(l, c):
+    """3 a 5 exemplos do banco de abordagens para o estágio da conversa e o segmento do lead (só entradas liberadas)."""
+    try:
+        seg = l.get("segmento_envio") or segmento_de(l) or segmento_de(l, so_ativos=False)
+        return banco_abordagens.bloco_exemplos(l, c, preenche, seg)
+    except Exception:  # o banco é reforço: se faltar, a IA segue com a estratégia do segmento
+        return ""
 
 
 def estrategia_lead(l):
@@ -120,6 +134,12 @@ def ia_responder(numero):
     if not c or not l or not c.get("ia") or l.get("optout") or l["status"] in ("descartado", "fechado"):
         return
     if not c["msgs"] or c["msgs"][-1]["de"] != "lead":
+        return
+    if c.get("parece_bot") and c.get("bot_msgs", 0) > 2:  # playbook: robô em loop, no máximo 2 tentativas e para
+        with lock:
+            c["ia"], c["ia_motivo"] = False, "Chatbot sem humano (2 tentativas): buscar outro canal"
+            registrar(l, "nota", "chatbot - sem humano: tentei 2 vezes, devolver ao Professor X para buscar outro canal")
+        salvar_conversas(); salvar_leads()
         return
     hoje = datetime.now(BR).strftime("%Y-%m-%d")
     with lock:  # teto diário de respostas da IA por conversa (custo e abuso)
@@ -161,21 +181,10 @@ def ia_responder(numero):
 
 
 def primeira_mensagem(l, modo=None):
-    """Primeira mensagem conforme o segmento (situação) da empresa: variação do roteiro ou escrita pela IA."""
-    modo = modo or config["auto_envio"].get("modo", "template")
+    """Primeira mensagem (D0): SÓ a saudação aprovada do Nilton (variação do banco, com o primeiro nome quando há). A IA não escreve
+    o D0 em nenhum modo: oferta, gancho e print só depois que a pessoa responder (playbook v1.4, regra 1)."""
     seg = segmento_de(l) or segmento_de(l, so_ativos=False)
     camp = config["campanhas"].get(seg, {}) if seg else {}
-    if modo == "ia":
-        sistema = ("Você escreve a PRIMEIRA mensagem de prospecção por WhatsApp para uma empresa, em português do Brasil. "
-                   "Curta (2 a 3 frases), personalizada com nome/cidade/categoria, educada, sem link, sem parecer spam, "
-                   "termina com uma pergunta simples de sim/não. Siga a ESTRATÉGIA DO SEGMENTO e use só a base de conhecimento. "
-                   "Responda APENAS {\"mensagem\": \"...\"}.")
-        ag = config["agente"]
-        p = (f"BASE DE CONHECIMENTO:\n{ag.get('base') or '(vazia)'}\n\nINSTRUÇÕES:\n{ag.get('instrucoes') or ''}\n\n"
-             f"SEGMENTO: {SEGMENTOS.get(seg, {}).get('nome', 'geral')}\nESTRATÉGIA DO SEGMENTO: {camp.get('estrategia') or '—'}\n\n"
-             f"EXEMPLOS DE TOM (não copie):\n" + "\n".join(f"- {v}" for v in camp.get("variantes", [])[:2]) +
-             f"\n\nEMPRESA:\n{contexto_lead(l)}")
-        return (_json_de(chama_claude(sistema, p)).get("mensagem") or "").strip()
     variantes = [v for v in camp.get("variantes", []) if v.strip()]
     if not variantes:  # segmento sem roteiro: cai no modelo de mensagem escolhido
         tpl = next((t for t in config["templates"] if t["id"] == config["auto_envio"].get("template")), config["templates"][0])

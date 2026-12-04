@@ -205,6 +205,11 @@ function desenhaLead(){
         ${l.segmento?`<dt>Segmento</dt><dd><a href="#/campanhas">${esc(SEG_NOME[l.segmento]||l.segmento)}</a></dd>`:""}
         <dt>Origem</dt><dd>${(l.buscas||[]).map(bid=>{ const b=S.buscas.find(x=>x.id===bid); return b?`<a href="#/buscas/${bid}">${esc(b.parametros.nichos.join(", "))}</a>`:""; }).filter(Boolean).join(", ")||esc(l.nicho||"—")}</dd>
       </dl>
+      <div class="sec-t">Abordagem (entra nas mensagens)</div>
+      <input class="in" id="lPessoa" maxlength="60" placeholder="Primeiro nome de quem decide (ex.: Lucas)" value="${esc(l.pessoa||"")}">
+      <textarea class="in" id="lObs" rows="2" maxlength="300" style="margin-top:6px" placeholder="Observação verificável (ex.: o último post do Instagram é de agosto)">${esc(l.observacao||"")}</textarea>
+      ${l.tem_chatbot?`<p style="margin:6px 0 0;color:var(--muted)">Chatbot detectado nesta conversa: peça o atendente ou o responsável, sem oferta.</p>`:""}
+      <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn sm" id="bAbord">Salvar abordagem</button></div>
       <div class="sec-t">Anotações e histórico</div>
       <textarea class="in" id="nota" rows="2" placeholder="Ex.: falei com a recepcionista, retornar na segunda…"></textarea>
       <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn sm pri" id="bNota">${ic("note")}Adicionar anotação</button></div>
@@ -223,6 +228,9 @@ function desenhaLead(){
   $$("[data-ev]", $("#drawer")).forEach(a => a.addEventListener("click", () => registraEv(a.dataset.ev)));
   $("#stsel").onclick = async e => { const st=e.target.dataset.st; if(!st||st===l.status) return;
     leadAberto = await api(`/api/leads/${encodeURIComponent(l.id)}`,{method:"PATCH",body:{status:st}}); upsertLead(leadAberto); desenhaLead(); toast(`→ ${NOME_ST[st]}`); };
+  $("#bAbord").onclick = async () => {
+    leadAberto = await api(`/api/leads/${encodeURIComponent(l.id)}`,{method:"PATCH",body:{pessoa:$("#lPessoa").value,observacao:$("#lObs").value}});
+    upsertLead(leadAberto); desenhaLead(); toast("Abordagem salva"); };
   $("#bNota").onclick = async () => { const t=$("#nota").value.trim(); if(!t) return;
     leadAberto = await api(`/api/leads/${encodeURIComponent(l.id)}/evento`,{method:"POST",body:{tipo:"nota",txt:t}}); upsertLead(leadAberto); desenhaLead(); toast("Anotação salva"); };
 }
@@ -231,7 +239,8 @@ async function registraEv(tipo){
   try{ const novo = await api(`/api/leads/${encodeURIComponent(l.id)}/evento`,{method:"POST",body:{tipo}}); upsertLead(novo);
     if(leadAberto && leadAberto.id===novo.id){ leadAberto = novo; setTimeout(desenhaLead, 300); } }catch{}
 }
-function preencheTpl(t, l){ return String(t||"").replace(/\{nome\}/g, l.nome||"").replace(/\{cidade\}/g, l.cidade||"")
+function saudacaoAgora(){ const h = Number(new Intl.DateTimeFormat("pt-BR",{hour:"2-digit",hour12:false,timeZone:"America/Sao_Paulo"}).format(new Date())); return h<12?"Bom dia":h<18?"Boa tarde":"Boa noite"; }
+function preencheTpl(t, l){ return String(t||"").replace(/\{pessoa\}/g, l.pessoa||("pessoal da "+(l.nome||""))).replace(/\{saudacao\}/g, saudacaoAgora()).replace(/\{nome\}/g, l.nome||"").replace(/\{cidade\}/g, l.cidade||"")
   .replace(/\{bairro\}/g, l.bairro||"").replace(/\{categoria\}/g, (l.categoria||"").toLowerCase()); }
 
 // ═════════════ FUNIL (quadro) ═════════════

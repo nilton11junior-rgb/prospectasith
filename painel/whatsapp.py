@@ -1,6 +1,7 @@
 """WhatsApp interno via WAHA: sessão, envio, conversas e eventos recebidos (só leads do CRM)."""
 import json, os, re, time
 import urllib.error, urllib.parse, urllib.request
+from chatbot import parece_chatbot
 from estado import ARQ_CONVERSAS, PORT, WAHA_KEY, WAHA_SESSAO, WAHA_URL, WA_TOKEN, _grava, config, conversas, leads, lock, pendentes_ia, registrar, salvar_leads
 
 
@@ -219,7 +220,16 @@ def wa_evento(ev):
         if lead["status"] in ("novo", "contatado"):
             lead["status"] = "respondeu"
             registrar(lead, "status", "Status: Respondeu")
-        if PARAR_RE.search(texto) and len(texto) < 80:
+        # chatbot do lead: "digite 1", atendimento automático, resposta instantânea com texto pronto (ver chatbot.py)
+        anterior = next((m["txt"] for m in reversed(c["msgs"][:-1]) if m["de"] == "lead"), "")
+        nossa = next((m["t"] for m in reversed(c["msgs"][:-1]) if m["de"] != "lead"), None)
+        bot = parece_chatbot(texto, (p.get("timestamp") or time.time()) - nossa if nossa else None, anterior)
+        c["parece_bot"] = bot
+        c["bot_msgs"] = c.get("bot_msgs", 0) + 1 if bot else 0
+        if bot and not lead.get("tem_chatbot"):
+            lead["tem_chatbot"] = True
+            registrar(lead, "nota", "Chatbot detectado na resposta (tem_chatbot = sim): pedir atendente/responsável, sem oferta")
+        if PARAR_RE.search(texto) and len(texto) < 80 and not bot:  # "digite 0 para sair" de menu não é pedido de parar
             lead["optout"] = True
             c["ia"], c["ia_motivo"] = False, "Pediu para não receber mensagens"
             lead["status"] = "descartado"
