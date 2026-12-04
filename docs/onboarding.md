@@ -52,3 +52,8 @@ python -X utf8 scripts/verificar.py
 - Máquina ocupada deixa `docker info` e o Claude CLI lentos (até ~1–2 min). O iniciador espera o Docker pela lista de pipes e tenta o `compose up` de novo.
 - Motor `.exe` às vezes fica em "working" depois de terminar: o painel aceita o resultado estável.
 - No Git Bash, `curl` com acento manda Latin-1 e quebra o JSON; use a tela ou escape (`é`).
+
+
+## Filtro de lote e prévia de site
+
+Na tela **Leads**, o botão **Filtrar lote** aplica o pente-fino de qualidade (nota ≥ 4, 15+ avaliações, tem WhatsApp, sem site, cidade e nicho da tela). O motivo de cada corte fica na ficha. **Gerar prévias** monta um HTML e um print por lead aprovado ou selecionado. Nada é enviado no WhatsApp por esses botões. Idade do CNPJ e flag de MEI só eliminam o lead se os campos `cnpj_inicio` e `mei` já estiverem preenchidos (cadastro manual ou consulta à BrasilAPI na ficha).

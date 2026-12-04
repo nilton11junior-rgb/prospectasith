@@ -36,6 +36,8 @@
 | `painel/static/js/scraper.js` + `scraper-mapa.js` | tela nativa, filtros, exportação/importação e ciclo de vida do Leaflet |
 | `painel/static/sithia.css` + `scraper.css` | tema da central e layout responsivo da prospecção com mapa |
 | `scripts/central_config.py` + `Prospecta SITH.IA.cmd` | localização do scraper adicional e abertura com envios pausados |
+| `painel/filtros_lote.py` + `rotas_filtros.py` | filtro de lote (nota ≥ 4, 15+ avaliações, WhatsApp, sem site, cidade/nicho); idade de CNPJ e MEI só com campo preenchido; grava o motivo de cada corte; rotas `/api/leads/filtrar`, `/api/leads/<id>/cadastro`, `/api/leads/previas` e `/api/leads/<id>/previa` |
+| `painel/previa.py` + `previa_png.py` | prévia de site (HTML + PNG) por lead; Chrome headless se existir, senão cartão em PNG com a biblioteca padrão; **nunca envia** WhatsApp |
 | `painel/mcp_server.py` | servidor MCP stdio que usa a API do painel com token local |
 | `scripts/scrape.py`, `scripts/scrape.sh` | CLI original do kit (usada pelo painel para HTTP, grade e extração de e-mail/redes) |
 
@@ -63,7 +65,7 @@ painel ──HTTP──▶ sites das empresas (enriquecimento) e nominatim.opens
 
 ## Dados (`painel/dados/`)
 
-`leads.json` (base, chave `place_id`), `buscas/<id>.json`, `config.json` (modelos, agente, agenda, disparo, campanhas, follow-up), `conversas.json`, `agenda.json`, `envios.json` (contador diário), `auth.json` (hash da senha), `sessoes.json`, segredos `api_token`, `wa_token`, `waha_key`, `anthropic_key` (opcional), `logs/`. Escrita atômica (`.tmp` + `os.replace`). A pasta pode ser trocada por `PROSPECTA_DADOS` (testes).
+`leads.json` (base, chave `place_id`), `previas/<id>/` (HTML e PNG da prévia, fora do git), `buscas/<id>.json`, `config.json` (modelos, agente, agenda, disparo, campanhas, follow-up), `conversas.json`, `agenda.json`, `envios.json` (contador diário), `auth.json` (hash da senha), `sessoes.json`, segredos `api_token`, `wa_token`, `waha_key`, `anthropic_key` (opcional), `logs/`. Escrita atômica (`.tmp` + `os.replace`). A pasta pode ser trocada por `PROSPECTA_DADOS` (testes).
 
 ## Decisões
 

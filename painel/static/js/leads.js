@@ -66,7 +66,7 @@ document.addEventListener("click", e => {
 VIEWS.leads = () => {
   crumbs([["Prospecção","#/buscas"],["Leads"]]);
   $("#page").innerHTML = `<div class="ph fade"><div><h1>Leads</h1><p>Todas as empresas encontradas, sem repetição. Clique em uma para abrir a ficha.</p></div>
-    <div class="acts"><button class="btn" id="bCopia">${ic("copy")}Copiar WhatsApps</button><button class="btn" id="bExp">${ic("down")}Exportar para Excel</button></div></div>
+    <div class="acts"><button class="btn" id="bFiltroLote">Filtrar lote</button><button class="btn" id="bGerarPrevias">Gerar prévias</button><button class="btn" id="bCopia">${ic("copy")}Copiar WhatsApps</button><button class="btn" id="bExp">${ic("down")}Exportar para Excel</button></div></div>
     <div class="card fade" id="tbl"></div>`;
   tabelaLeads($("#tbl"), () => S.leads, "todos", true);
 };
